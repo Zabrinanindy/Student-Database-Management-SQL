@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% from '_icons.html' import icon %}
+{% from '_macros.html' import avatar, attendance_bar %}
+
+{% block title %}Attendance{% endblock title %}
+{% block subtitle %}<p>Save an attendance percentage for a student.</p>{% endblock subtitle %}
+
+{% block body %}
+<section class="grid grid-form">
+  <article class="card">
+    <div class="card-body">
+      <form action="{{ url_for('addattendance') }}" method="post">
+        <div class="form-grid">
+          <div class="field">
+            <label for="rollno">Student</label>
+            <select class="form-control" id="rollno" name="rollno" required>
+              <option value="" disabled selected>Select roll number</option>
+              {% for r in query %}
+              <option value="{{ r.rollno }}">{{ r.rollno }} - {{ r.sname }}</option>
+              {% endfor %}
+            </select>
+            {% if not query %}<span class="hint">No students yet. <a href="{{ url_for('addstudent') }}">Add a student</a> first.</span>{% endif %}
+          </div>
+          <div class="field">
+            <label for="attend">Attendance percentage</label>
+            <input type="number" class="form-control" name="attend" id="attend" min="0" max="100" placeholder="0 to 100" required>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn">{{ icon('check-circle') }} Save attendance</button>
+        </div>
+      </form>
+    </div>
+  </article>
+
+  <aside class="card">
+    <div class="card-head"><h2>Latest records</h2></div>
+    <div class="card-body">
+      {% if records %}
+      <ul class="timeline">
+        {% for a in records %}
+        <li style="display:block">
+          <div style="margin-bottom: 6px; font-weight: 600">{{ a.rollno }}</div>
+          {{ attendance_bar(a.attendance) }}
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <div class="empty" style="padding: 12px 0">
+        <div class="stat-icon">{{ icon('calendar-check') }}</div>
+        <b>No attendance saved</b>
+        Records you save will be listed here.
+      </div>
+      {% endif %}
+    </div>
+  </aside>
+</section>
+{% endblock body %}

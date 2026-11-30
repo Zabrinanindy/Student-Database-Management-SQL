@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% from '_icons.html' import icon %}
+{% from '_macros.html' import action_badge %}
+
+{% block title %}Activity log{% endblock title %}
+{% block subtitle %}<p>Every student added, updated or deleted is recorded here automatically.</p>{% endblock subtitle %}
+
+{% block body %}
+<section class="card">
+  {% if query %}
+  <div class="toolbar">
+    <div class="search-box">
+      {{ icon('search') }}
+      <label class="sr-only" for="log-filter">Filter activity</label>
+      <input id="log-filter" type="search" class="form-control" placeholder="Filter by roll number or action"
+             data-filter-table="#log-table" data-filter-count="#log-count" data-filter-noun="entries" data-filter-empty="#log-empty">
+    </div>
+    <span class="count" id="log-count">{{ query|length }} of {{ query|length }} entries</span>
+  </div>
+  <div class="table-wrap">
+    <table class="table table-stack" id="log-table">
+      <thead>
+        <tr><th>Log ID</th><th>Roll number</th><th>Action</th><th>Time</th></tr>
+      </thead>
+      <tbody>
+        {% for post in query %}
+        <tr data-row>
+          <td class="cell-main num muted">#{{ post.tid }}</td>
+          <td data-label="Roll number"><b>{{ post.rollno }}</b></td>
+          <td data-label="Action">{{ action_badge(post.action) }}</td>
+          <td data-label="Time" class="num">{{ post.timestamp }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="empty" id="log-empty" hidden>
+    <div class="stat-icon">{{ icon('search') }}</div>
+    <b>No matching entries</b>
+    Try a different roll number or action.
+  </div>
+  {% else %}
+  <div class="empty">
+    <div class="stat-icon">{{ icon('history') }}</div>
+    <b>No activity recorded yet</b>
+    Adding, editing or deleting a student will create an entry.
+  </div>
+  {% endif %}
+</section>
+{% endblock body %}

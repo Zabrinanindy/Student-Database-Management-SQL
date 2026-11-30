@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock title %} | Student Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/app.css') }}" rel="stylesheet">
+  {% block style %}{% endblock style %}
+</head>
+<body>
+{% from '_icons.html' import icon %}
+<div class="auth">
+  <section class="auth-aside">
+    <a href="{{ url_for('index') }}" class="brand">
+      <span class="brand-mark">SMS</span>
+      <span class="brand-name">Student Management<small>Admin dashboard</small></span>
+    </a>
+
+    <div>
+      <h1>Student records, in one place.</h1>
+      <p>Register students, track attendance and keep departments organised from a single dashboard.</p>
+      <ul>
+        <li>{{ icon('users') }} Student profiles with contact details</li>
+        <li>{{ icon('calendar-check') }} Attendance per roll number</li>
+        <li>{{ icon('history') }} Activity log of every change</li>
+      </ul>
+    </div>
+
+    <small>DBMS mini project, built with Flask and MySQL</small>
+  </section>
+
+  <section class="auth-main">
+    <div class="auth-card">
+      {% include '_alerts.html' %}
+      {% block content %}{% endblock content %}
+    </div>
+  </section>
+</div>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

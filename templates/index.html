@@ -1,0 +1,162 @@
+{% extends 'base.html' %}
+{% from '_icons.html' import icon %}
+{% from '_macros.html' import avatar, action_badge %}
+
+{% block title %}Dashboard{% endblock title %}
+{% block subtitle %}<p>A quick look at your students, departments and attendance.</p>{% endblock subtitle %}
+{% block actions %}
+  <a class="btn btn-light" href="{{ url_for('addattendance') }}">{{ icon('calendar-check') }} Add attendance</a>
+  <a class="btn" href="{{ url_for('addstudent') }}">{{ icon('user-plus') }} Add student</a>
+{% endblock actions %}
+
+{% block body %}
+<section class="grid grid-4" aria-label="Summary">
+  <article class="card stat">
+    <div class="stat-icon">{{ icon('users') }}</div>
+    <div>
+      <div class="stat-label">Students</div>
+      <div class="stat-value">{{ total_students }}</div>
+      <div class="stat-hint">enrolled in total</div>
+    </div>
+  </article>
+  <article class="card stat">
+    <div class="stat-icon info">{{ icon('building') }}</div>
+    <div>
+      <div class="stat-label">Departments</div>
+      <div class="stat-value">{{ total_departments }}</div>
+      <div class="stat-hint">available to choose</div>
+    </div>
+  </article>
+  <article class="card stat">
+    <div class="stat-icon success">{{ icon('percent') }}</div>
+    <div>
+      <div class="stat-label">Average attendance</div>
+      <div class="stat-value">{% if avg_attendance is not none %}{{ avg_attendance|round(1) }}%{% else %}-{% endif %}</div>
+      <div class="stat-hint">{{ attendance_records }} record{{ '' if attendance_records == 1 else 's' }}</div>
+    </div>
+  </article>
+  <article class="card stat">
+    <div class="stat-icon warning">{{ icon('trending-down') }}</div>
+    <div>
+      <div class="stat-label">Low attendance</div>
+      <div class="stat-value">{{ low_attendance }}</div>
+      <div class="stat-hint">record{{ '' if low_attendance == 1 else 's' }} below 75%</div>
+    </div>
+  </article>
+</section>
+
+<section class="grid grid-2-1" style="margin-top: 20px">
+  <article class="card">
+    <div class="card-head">
+      <h2>Students by department</h2>
+      <a href="{{ url_for('department') }}">Manage departments</a>
+    </div>
+    <div class="card-body">
+      {% if dept_counts %}
+        <div class="segbar" role="img" aria-label="Share of students per department">
+          {% for branch, count in dept_counts %}
+            <span class="seg-{{ loop.index0 % 8 }}" style="width: {{ (count * 100 / total_students)|round(2) }}%" title="{{ branch }}: {{ count }}"></span>
+          {% endfor %}
+        </div>
+        <ul class="legend">
+          {% for branch, count in dept_counts %}
+          <li>
+            <span class="dot seg-{{ loop.index0 % 8 }}"></span>
+            <span class="name" title="{{ branch }}">{{ branch|trim }}</span>
+            <span class="count">{{ count }}</span>
+            <span class="pct">{{ (count * 100 / total_students)|round|int }}%</span>
+          </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="empty">
+          <div class="stat-icon">{{ icon('layers') }}</div>
+          <b>No students yet</b>
+          Add your first student to see how they are spread across departments.
+          <div><a class="btn btn-sm" href="{{ url_for('addstudent') }}">{{ icon('user-plus') }} Add student</a></div>
+        </div>
+      {% endif %}
+    </div>
+  </article>
+
+  <article class="card">
+    <div class="card-head"><h2>Quick actions</h2></div>
+    <div class="card-body">
+      <div class="actions-list">
+        <a class="action-item" href="{{ url_for('addstudent') }}">
+          <span class="stat-icon">{{ icon('user-plus') }}</span>
+          <div><b>Register a student</b><span>Create a new student profile</span></div>
+        </a>
+        <a class="action-item" href="{{ url_for('addattendance') }}">
+          <span class="stat-icon success">{{ icon('calendar-check') }}</span>
+          <div><b>Record attendance</b><span>Save a percentage for a roll number</span></div>
+        </a>
+        <a class="action-item" href="{{ url_for('search') }}">
+          <span class="stat-icon info">{{ icon('search') }}</span>
+          <div><b>Find a student</b><span>Look up details by roll number</span></div>
+        </a>
+        <a class="action-item" href="{{ url_for('department') }}">
+          <span class="stat-icon warning">{{ icon('building') }}</span>
+          <div><b>Add a department</b><span>Create a new branch option</span></div>
+        </a>
+      </div>
+    </div>
+  </article>
+</section>
+
+<section class="grid grid-2-1" style="margin-top: 20px">
+  <article class="card">
+    <div class="card-head">
+      <h2>Recently added students</h2>
+      <a href="{{ url_for('studentdetails') }}">View all</a>
+    </div>
+    {% if recent_students %}
+    <div class="table-wrap" style="margin-top: 14px">
+      <table class="table table-stack">
+        <thead><tr><th>Student</th><th>Branch</th><th>Semester</th></tr></thead>
+        <tbody>
+          {% for s in recent_students %}
+          <tr>
+            <td class="cell-main"><div class="cell-person">{{ avatar(s.sname, s.id) }}<div><b>{{ s.sname }}</b><span>{{ s.rollno }}</span></div></div></td>
+            <td data-label="Branch">{{ s.branch|trim }}</td>
+            <td data-label="Semester" class="num">{{ s.sem }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty">
+      <div class="stat-icon">{{ icon('users') }}</div>
+      <b>Nothing to show yet</b>
+      New students will appear here as soon as they are added.
+    </div>
+    {% endif %}
+  </article>
+
+  <article class="card">
+    <div class="card-head">
+      <h2>Recent activity</h2>
+      <a href="{{ url_for('triggers') }}">Full log</a>
+    </div>
+    <div class="card-body">
+      {% if recent_activity %}
+      <ul class="timeline">
+        {% for t in recent_activity %}
+        <li>
+          <div>{{ action_badge(t.action) }}<div class="muted" style="font-size: 13px; margin-top: 4px">Roll no. {{ t.rollno }}</div></div>
+          <div class="when">{{ t.timestamp }}</div>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <div class="empty" style="padding: 18px 0">
+        <div class="stat-icon">{{ icon('history') }}</div>
+        <b>No activity recorded</b>
+        Adding, editing or deleting a student will show up here.
+      </div>
+      {% endif %}
+    </div>
+  </article>
+</section>
+{% endblock body %}

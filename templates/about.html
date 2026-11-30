@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% from '_icons.html' import icon %}
+
+{% block title %}About{% endblock title %}
+{% block subtitle %}<p>What this system does and how it is built.</p>{% endblock subtitle %}
+
+{% block body %}
+<section class="grid grid-1-1">
+  <article class="card">
+    <div class="card-head"><h2>Student Management System</h2></div>
+    <div class="card-body prose">
+      <p>A web dashboard for keeping student records tidy. Register students, assign them to departments, record attendance and look anyone up by roll number.</p>
+      <p>Every insert, update and delete on the student table is captured by database triggers and shown in the activity log, so changes can always be traced.</p>
+      <div class="chips">
+        <span class="badge">Flask</span>
+        <span class="badge">MySQL</span>
+        <span class="badge">SQLAlchemy</span>
+        <span class="badge">Flask-Login</span>
+      </div>
+    </div>
+  </article>
+
+  <article class="card">
+    <div class="card-head"><h2>What you can do</h2></div>
+    <div class="card-body">
+      <ul class="feature-list">
+        <li><span class="stat-icon">{{ icon('users') }}</span><div><b>Manage students</b><span>Add, edit, delete and filter student profiles.</span></div></li>
+        <li><span class="stat-icon success">{{ icon('calendar-check') }}</span><div><b>Track attendance</b><span>Save a percentage per roll number and see who falls behind.</span></div></li>
+        <li><span class="stat-icon info">{{ icon('building') }}</span><div><b>Organise departments</b><span>Departments feed the branch list used in student forms.</span></div></li>
+        <li><span class="stat-icon warning">{{ icon('history') }}</span><div><b>Review activity</b><span>A time-stamped log of every change to student records.</span></div></li>
+      </ul>
+    </div>
+  </article>
+</section>
+{% endblock body %}

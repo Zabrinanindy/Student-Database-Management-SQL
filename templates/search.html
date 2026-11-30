@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% from '_icons.html' import icon %}
+{% from '_macros.html' import avatar, attendance_bar %}
+
+{% block title %}Search student{% endblock title %}
+{% block subtitle %}<p>Look up a student's profile and attendance by roll number.</p>{% endblock subtitle %}
+
+{% block body %}
+<section class="grid grid-form" style="grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr)">
+  <article class="card">
+    <div class="card-body">
+      <form action="{{ url_for('search') }}" method="post">
+        <div class="field">
+          <label for="roll">Roll number</label>
+          <input type="text" class="form-control" name="roll" id="roll" placeholder="e.g. 1ve17cs012" value="{{ request.form.get('roll', '') }}" required autofocus>
+          <span class="hint">Use lowercase letters, as saved in the record.</span>
+        </div>
+        <div class="form-actions" style="margin-top: 20px; padding-top: 0; border-top: 0">
+          <button type="submit" class="btn btn-block">{{ icon('search') }} Search</button>
+        </div>
+      </form>
+    </div>
+  </article>
+
+  <article class="card">
+    {% if bio %}
+    <div class="card-body">
+      <div class="detail-head">
+        {{ avatar(bio.sname, bio.id) }}
+        <div>
+          <h2>{{ bio.sname }}</h2>
+          <div class="muted">{{ bio.rollno }}</div>
+        </div>
+        <a class="btn-icon" style="margin-left: auto" href="{{ url_for('edit', id=bio.id) }}" title="Edit {{ bio.sname }}" aria-label="Edit {{ bio.sname }}">{{ icon('pencil') }}</a>
+      </div>
+
+      <dl class="dl">
+        <div><dt>Semester</dt><dd>{{ bio.sem }}</dd></div>
+        <div><dt>Gender</dt><dd>{{ (bio.gender or '')|capitalize }}</dd></div>
+        <div class="full"><dt>Branch</dt><dd>{{ bio.branch|trim }}</dd></div>
+        <div><dt>Email</dt><dd>{{ bio.email }}</dd></div>
+        <div><dt>Phone</dt><dd>{{ bio.number }}</dd></div>
+        <div class="full"><dt>Address</dt><dd>{{ bio.address }}</dd></div>
+      </dl>
+
+      <div style="margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line)">
+        <h3 style="font-size: 15px; margin-bottom: 10px">Attendance</h3>
+        {% if attend %}
+          {{ attendance_bar(attend.attendance) }}
+        {% else %}
+          <p class="muted">No attendance saved for this student yet. <a href="{{ url_for('addattendance') }}">Add attendance</a></p>
+        {% endif %}
+      </div>
+    </div>
+    {% elif request.method == 'POST' %}
+    <div class="empty">
+      <div class="stat-icon warning">{{ icon('search') }}</div>
+      <b>No student found</b>
+      Nothing matches roll number "{{ request.form.get('roll', '') }}". Check the spelling and try again.
+    </div>
+    {% else %}
+    <div class="empty">
+      <div class="stat-icon">{{ icon('search') }}</div>
+      <b>Search for a student</b>
+      Enter a roll number to see their profile and attendance here.
+    </div>
+    {% endif %}
+  </article>
+</section>
+{% endblock body %}

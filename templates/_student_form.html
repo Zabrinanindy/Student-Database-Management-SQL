@@ -1,0 +1,67 @@
+{# Shared by student.html (add) and edit.html (edit). Expects: form_action, submit_label, s (student or none), dept #}
+{% from '_icons.html' import icon %}
+{% set cur_gender = ((s.gender if s else '') or '')|lower %}
+{% set cur_branch = ((s.branch if s else '') or '')|trim %}
+<form action="{{ form_action }}" method="post">
+  <div class="form-grid">
+    <div class="field">
+      <label for="rollno">Roll number</label>
+      <input type="text" class="form-control" name="rollno" id="rollno" value="{{ s.rollno if s else '' }}" placeholder="e.g. 1ve17cs012" required>
+    </div>
+    <div class="field">
+      <label for="sname">Student name</label>
+      <input type="text" class="form-control" name="sname" id="sname" value="{{ s.sname if s else '' }}" placeholder="Full name" required>
+    </div>
+
+    <div class="field">
+      <label for="sem">Semester</label>
+      <input type="number" class="form-control" name="sem" id="sem" min="1" max="12" value="{{ s.sem if s else '' }}" placeholder="1 to 12" required>
+    </div>
+    <div class="field">
+      <label for="gender">Gender</label>
+      <select class="form-control" id="gender" name="gender" required>
+        <option value="" disabled {{ 'selected' if not cur_gender }}>Select gender</option>
+        <option value="male" {{ 'selected' if cur_gender == 'male' }}>Male</option>
+        <option value="female" {{ 'selected' if cur_gender == 'female' }}>Female</option>
+      </select>
+    </div>
+
+    <div class="field full">
+      <label for="branch">Branch</label>
+      <select class="form-control" id="branch" name="branch" required>
+        <option value="" disabled {{ 'selected' if not cur_branch }}>Select branch</option>
+        {% set ns = namespace(found=false) %}
+        {% for d in dept %}
+          {% set b = d.branch|trim %}
+          {% if b == cur_branch %}{% set ns.found = true %}{% endif %}
+          <option value="{{ d.branch }}" {{ 'selected' if b == cur_branch }}>{{ b }}</option>
+        {% endfor %}
+        {% if cur_branch and not ns.found %}
+          <option value="{{ s.branch }}" selected>{{ cur_branch }}</option>
+        {% endif %}
+      </select>
+      {% if not dept %}
+        <span class="hint">No departments yet. <a href="{{ url_for('department') }}">Add a department</a> first.</span>
+      {% endif %}
+    </div>
+
+    <div class="field">
+      <label for="email">Email</label>
+      <input type="email" class="form-control" name="email" id="email" value="{{ s.email if s else '' }}" placeholder="name@example.com" required>
+    </div>
+    <div class="field">
+      <label for="num">Phone number</label>
+      <input type="tel" class="form-control" name="num" id="num" value="{{ s.number if s else '' }}" placeholder="e.g. 9876543210" required>
+    </div>
+
+    <div class="field full">
+      <label for="address">Address</label>
+      <textarea class="form-control" name="address" id="address" placeholder="Street, city, postal code" required>{{ s.address if s else '' }}</textarea>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <a class="btn btn-light" href="{{ url_for('studentdetails') }}">Cancel</a>
+    <button type="submit" class="btn">{{ icon('check-circle') }} {{ submit_label }}</button>
+  </div>
+</form>

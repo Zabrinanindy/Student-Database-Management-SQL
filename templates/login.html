@@ -1,0 +1,20 @@
+{% extends 'auth.html' %}
+{% block title %}Log in{% endblock title %}
+{% block content %}
+<h2>Welcome back</h2>
+<p>Log in to add, edit and delete student records.</p>
+
+<form action="{{ url_for('login') }}" method="post">
+  <div class="field">
+    <label for="email">Email address</label>
+    <input type="email" class="form-control" id="email" name="email" autocomplete="email" placeholder="name@example.com" required autofocus>
+  </div>
+  <div class="field">
+    <label for="password">Password</label>
+    <input type="password" class="form-control" id="password" name="password" autocomplete="current-password" required>
+  </div>
+  <button type="submit" class="btn btn-lg btn-block">Log in</button>
+</form>
+
+<p class="auth-switch">New here? <a href="{{ url_for('signup') }}">Create an account</a></p>
+{% endblock content %}

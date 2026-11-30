@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock title %} | Student Management System</title>
+  <meta name="description" content="Manage students, departments and attendance in one place.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/app.css') }}" rel="stylesheet">
+  {% block style %}{% endblock style %}
+</head>
+<body>
+{% from '_icons.html' import icon %}
+{% set ep = request.endpoint %}
+<div class="app">
+
+  <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+    <a href="{{ url_for('index') }}" class="brand">
+      <span class="brand-mark">SMS</span>
+      <span class="brand-name">Student Management<small>Admin dashboard</small></span>
+    </a>
+
+    <nav>
+      <div class="nav-group">
+        <a class="nav-link {{ 'active' if ep == 'index' }}" href="{{ url_for('index') }}">{{ icon('home') }} Dashboard</a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-title">Students</div>
+        <a class="nav-link {{ 'active' if ep == 'studentdetails' or ep == 'edit' }}" href="{{ url_for('studentdetails') }}">{{ icon('users') }} Student details</a>
+        <a class="nav-link {{ 'active' if ep == 'addstudent' }}" href="{{ url_for('addstudent') }}">{{ icon('user-plus') }} Add student</a>
+        <a class="nav-link {{ 'active' if ep == 'search' }}" href="{{ url_for('search') }}">{{ icon('search') }} Search student</a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-title">Academics</div>
+        <a class="nav-link {{ 'active' if ep == 'addattendance' }}" href="{{ url_for('addattendance') }}">{{ icon('calendar-check') }} Attendance</a>
+        <a class="nav-link {{ 'active' if ep == 'department' }}" href="{{ url_for('department') }}">{{ icon('building') }} Departments</a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-title">System</div>
+        <a class="nav-link {{ 'active' if ep == 'triggers' }}" href="{{ url_for('triggers') }}">{{ icon('history') }} Activity log</a>
+        <a class="nav-link {{ 'active' if ep == 'about' }}" href="{{ url_for('about') }}">{{ icon('info') }} About</a>
+      </div>
+    </nav>
+
+    <div class="sidebar-foot">
+      {% if current_user.is_authenticated %}
+      <div class="user-chip">
+        <span class="avatar">{{ (current_user.username or '?')[:1]|upper }}</span>
+        <div><b>{{ current_user.username }}</b><span>Signed in</span></div>
+      </div>
+      <a class="btn btn-ghost-light" href="{{ url_for('logout') }}">{{ icon('log-out') }} Log out</a>
+      {% else %}
+      <a class="btn" href="{{ url_for('login') }}">{{ icon('log-in') }} Log in</a>
+      {% endif %}
+    </div>
+  </aside>
+  <div class="scrim" aria-hidden="true"></div>
+
+  <div class="main-col">
+    <header class="topbar">
+      <a href="{{ url_for('index') }}" class="brand"><span class="brand-mark">SMS</span><span class="brand-name">Student Management</span></a>
+      <button type="button" class="menu-btn" data-nav-toggle aria-controls="sidebar" aria-expanded="false" aria-label="Open menu">{{ icon('menu') }}</button>
+    </header>
+
+    <main class="content" id="main">
+      <div class="page-head">
+        <div>
+          <h1>{{ self.title()|trim }}</h1>
+          {% block subtitle %}{% endblock subtitle %}
+        </div>
+        <div class="page-actions">{% block actions %}{% endblock actions %}</div>
+      </div>
+
+      {% include '_alerts.html' %}
+
+      {% block body %}{% endblock body %}
+    </main>
+
+    <footer class="footer">Student Management System, a DBMS mini project built with Flask and MySQL</footer>
+  </div>
+</div>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block scripts %}{% endblock scripts %}
+</body>
+</html>

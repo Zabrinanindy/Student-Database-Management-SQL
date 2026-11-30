@@ -1,0 +1,15 @@
+{# Flash messages, rendered once by base.html and auth.html #}
+{% from '_icons.html' import icon %}
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<div class="alerts" role="status">
+  {% for category, message in messages %}
+  <div class="alert alert-{{ category }}">
+    {% if category == 'success' %}{{ icon('check-circle') }}{% elif category in ('danger', 'warning') %}{{ icon('alert') }}{% else %}{{ icon('info') }}{% endif %}
+    <div class="alert-text">{{ message }}</div>
+    <button type="button" class="alert-close" data-dismiss-alert aria-label="Dismiss message">{{ icon('x') }}</button>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endwith %}

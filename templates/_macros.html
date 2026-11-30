@@ -1,0 +1,24 @@
+{# Small shared helpers #}
+{% macro avatar(name, seed=0) -%}
+{%- set parts = (name or '?').split() -%}
+{%- set letters = (parts[0][:1] ~ (parts[1][:1] if parts|length > 1 else ''))|upper -%}
+<span class="avatar a{{ (seed|int) % 5 }}" aria-hidden="true">{{ letters }}</span>
+{%- endmacro %}
+
+{% macro action_badge(action) -%}
+{%- set a = (action or '')|upper -%}
+{%- if 'INSERT' in a -%}<span class="badge badge-success">{{ action|title }}</span>
+{%- elif 'DELETE' in a -%}<span class="badge badge-danger">{{ action|title }}</span>
+{%- elif 'UPDATE' in a -%}<span class="badge badge-info">{{ action|title }}</span>
+{%- else -%}<span class="badge badge-muted">{{ action|title }}</span>{%- endif -%}
+{%- endmacro %}
+
+{# attendance percentage bar #}
+{% macro attendance_bar(value) -%}
+{%- set v = (value or 0)|int -%}
+{%- set shown = [[v, 0]|max, 100]|min -%}
+<div class="att-row">
+  <div class="progress {{ 'low' if v < 60 else ('warn' if v < 75 else '') }}" role="progressbar" aria-valuenow="{{ shown }}" aria-valuemin="0" aria-valuemax="100"><span style="width: {{ shown }}%"></span></div>
+  <span class="num">{{ v }}%</span>
+</div>
+{%- endmacro %}

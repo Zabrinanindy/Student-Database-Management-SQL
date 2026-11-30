@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% from '_icons.html' import icon %}
+{% from '_macros.html' import avatar %}
+
+{% block title %}Edit student{% endblock title %}
+{% block subtitle %}<p>Update the details for {{ posts.sname }}.</p>{% endblock subtitle %}
+{% block actions %}
+  <a class="btn btn-light" href="{{ url_for('studentdetails') }}">{{ icon('arrow-left') }} Back to list</a>
+{% endblock actions %}
+
+{% block body %}
+<section class="grid grid-form">
+  <article class="card">
+    <div class="card-body">
+      {% with s=posts, form_action=url_for('edit', id=posts.id), submit_label='Save changes' %}
+        {% include '_student_form.html' %}
+      {% endwith %}
+    </div>
+  </article>
+
+  <aside class="card">
+    <div class="card-body">
+      <div class="detail-head" style="margin-bottom: 0">
+        {{ avatar(posts.sname, posts.id) }}
+        <div>
+          <h2>{{ posts.sname }}</h2>
+          <div class="muted">{{ posts.rollno }}</div>
+        </div>
+      </div>
+      <p class="side-note" style="margin-top: 16px">Changes are saved to the student record and written to the <a href="{{ url_for('triggers') }}">activity log</a>.</p>
+    </div>
+  </aside>
+</section>
+{% endblock body %}

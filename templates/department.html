@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% from '_icons.html' import icon %}
+
+{% block title %}Departments{% endblock title %}
+{% block subtitle %}<p>Departments appear as branch options when you add or edit a student.</p>{% endblock subtitle %}
+
+{% block body %}
+<section class="grid grid-form">
+  <article class="card">
+    <div class="card-head"><h2>Existing departments</h2><span class="muted">{{ departments|length }} total</span></div>
+    {% if departments %}
+    <div class="table-wrap" style="margin-top: 14px">
+      <table class="table">
+        <thead><tr><th>Department</th><th class="right">Students</th></tr></thead>
+        <tbody>
+          {% for d in departments %}
+          <tr>
+            <td>{{ d.branch|trim }}</td>
+            <td class="right num">{{ student_counts.get(d.branch|trim, 0) }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty">
+      <div class="stat-icon">{{ icon('building') }}</div>
+      <b>No departments yet</b>
+      Add your first department using the form.
+    </div>
+    {% endif %}
+  </article>
+
+  <aside class="card">
+    <div class="card-head"><h2>Add department</h2></div>
+    <div class="card-body">
+      <form action="{{ url_for('department') }}" method="post">
+        <div class="field">
+          <label for="dept">Department name</label>
+          <input type="text" class="form-control" name="dept" id="dept" placeholder="e.g. Computer Science" required>
+        </div>
+        <div class="form-actions" style="margin-top: 20px; padding-top: 0; border-top: 0">
+          <button type="submit" class="btn btn-block">{{ icon('plus') }} Add department</button>
+        </div>
+      </form>
+    </div>
+  </aside>
+</section>
+{% endblock body %}

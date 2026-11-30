@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% from '_icons.html' import icon %}
+{% from '_macros.html' import avatar %}
+
+{% block title %}Student details{% endblock title %}
+{% block subtitle %}<p>Everyone who is registered, with contact details and quick actions.</p>{% endblock subtitle %}
+{% block actions %}
+  <a class="btn" href="{{ url_for('addstudent') }}">{{ icon('user-plus') }} Add student</a>
+{% endblock actions %}
+
+{% block body %}
+<section class="card">
+  <div class="toolbar">
+    <div class="search-box">
+      {{ icon('search') }}
+      <label class="sr-only" for="student-filter">Filter students</label>
+      <input id="student-filter" type="search" class="form-control" placeholder="Filter by name, roll number, branch or email"
+             data-filter-table="#student-table" data-filter-count="#student-count" data-filter-noun="students" data-filter-empty="#student-empty">
+    </div>
+    <span class="count" id="student-count">{{ query|length }} of {{ query|length }} students</span>
+  </div>
+
+  {% if query %}
+  <div class="table-wrap">
+    <table class="table table-stack" id="student-table">
+      <thead>
+        <tr>
+          <th>Student</th>
+          <th>Semester</th>
+          <th>Gender</th>
+          <th>Branch</th>
+          <th>Contact</th>
+          <th>Address</th>
+          <th class="right">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for post in query %}
+        <tr data-row>
+          <td class="cell-main">
+            <div class="cell-person">
+              {{ avatar(post.sname, post.id) }}
+              <div><b>{{ post.sname }}</b><span>{{ post.rollno }}</span></div>
+            </div>
+          </td>
+          <td data-label="Semester" class="num">{{ post.sem }}</td>
+          <td data-label="Gender">{{ (post.gender or '')|capitalize }}</td>
+          <td data-label="Branch"><span class="badge">{{ post.branch|trim }}</span></td>
+          <td data-label="Contact">
+            <div>{{ post.email }}</div>
+            <div class="muted" style="font-size: 13px">{{ post.number }}</div>
+          </td>
+          <td data-label="Address" class="cell-clip" title="{{ post.address }}">{{ post.address }}</td>
+          <td class="right">
+            <div class="row-actions">
+              <a class="btn-icon" href="{{ url_for('edit', id=post.id) }}" title="Edit {{ post.sname }}" aria-label="Edit {{ post.sname }}">{{ icon('pencil') }}</a>
+              <a class="btn-icon danger" href="{{ url_for('delete', id=post.id) }}" title="Delete {{ post.sname }}" aria-label="Delete {{ post.sname }}"
+                 onclick="return confirm('Delete {{ post.sname|e }} ({{ post.rollno|e }})? This cannot be undone.');">{{ icon('trash') }}</a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="empty" id="student-empty" hidden>
+    <div class="stat-icon">{{ icon('search') }}</div>
+    <b>No matching students</b>
+    Try a different name, roll number or branch.
+  </div>
+  {% else %}
+  <div class="empty">
+    <div class="stat-icon">{{ icon('users') }}</div>
+    <b>No students registered yet</b>
+    Add a student and they will be listed here.
+    <div><a class="btn" href="{{ url_for('addstudent') }}">{{ icon('user-plus') }} Add student</a></div>
+  </div>
+  {% endif %}
+</section>
+{% endblock body %}

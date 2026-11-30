@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% from '_icons.html' import icon %}
+
+{% block title %}Add student{% endblock title %}
+{% block subtitle %}<p>Fill in the details below to register a new student.</p>{% endblock subtitle %}
+
+{% block body %}
+<section class="grid grid-form">
+  <article class="card">
+    <div class="card-body">
+      {% with s=none, form_action='/addstudent', submit_label='Save student' %}
+        {% include '_student_form.html' %}
+      {% endwith %}
+    </div>
+  </article>
+
+  <aside class="card">
+    <div class="card-head"><h2>Before you save</h2></div>
+    <div class="card-body side-note">
+      <ul>
+        <li>Use the same roll number format for every student, so search and attendance can find them.</li>
+        <li>The branch list comes from your departments. <a href="{{ url_for('department') }}">Add a department</a> if one is missing.</li>
+        <li>Every new student is written to the <a href="{{ url_for('triggers') }}">activity log</a> automatically.</li>
+      </ul>
+    </div>
+  </aside>
+</section>
+{% endblock body %}
